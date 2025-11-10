@@ -56,12 +56,13 @@
 
   <script src="https://unpkg.com/ethers@6.13.2/dist/ethers.umd.min.js"></script>
   <script type="module">
-    import { FhevmInstance } from 'https://cdn.jsdelivr.net/gh/zama-ai/fhevm-web@0.3.0/dist/fhevm-web.js';
+    // FHEVM from Zama's official GitHub (CORS OK for GitHub Pages)
+    import { FhevmInstance } from 'https://raw.githubusercontent.com/zama-ai/fhevm-web/main/dist/fhevm-web.js';
 
     const CONTRACT = "0x2441bA788dccDa0aD11250b055531471AD7D77dC";
     const ABI = [
-      "function mintProfile(bytes,(bytes32[4]),bytes)",
-      "event ProfileMinted(uint256,address)"
+      "function mintProfile(bytes calldata encryptedProfile, externalEuint32 inputPrice, bytes calldata inputProof)",
+      "event ProfileMinted(uint256 indexed profileId, address indexed owner)"
     ];
 
     let provider, signer, contract, fhevm;
@@ -106,7 +107,7 @@
         const encData = await fhevm.encrypt32(data);
         const encPrice = await fhevm.encrypt32(score);
         status('Minting...');
-        const tx = await contract.mintProfile(encData.ciphertext, encPrice.ciphertext, encPrice.proof);
+        const tx = await contract.mintProfile(encData.ciphertext, encPrice, encPrice.proof);
         status(`Minting... <a href="https://sepolia.routescan.io/tx/${tx.hash}" target="_blank">View Tx</a>`);
         const r = await tx.wait();
         const ev = r.logs.find(l => {
@@ -123,4 +124,4 @@
     function err(m) { document.getElementById('errorDiv').innerHTML = `<div class="error">${m}</div>`; }
   </script>
 </body>
-</html>
+      </html>
